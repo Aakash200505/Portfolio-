@@ -97,6 +97,56 @@ if (typingEl && !reducedMotion) {
   window.setTimeout(stepTyping, 1800);
 }
 
+// Avatar eye tracking & natural blink
+const avatarStage = document.querySelector('#avatar-stage');
+const avatarEyes = [...document.querySelectorAll('.avatar-eye')];
+
+if (avatarStage && avatarEyes.length && !reducedMotion) {
+  let rafId = null;
+  let lastX = 0;
+  let lastY = 0;
+
+  function updateEyes() {
+    rafId = null;
+    const rect = avatarStage.getBoundingClientRect();
+    const centerX = rect.left + rect.width * 0.5;
+    const centerY = rect.top + rect.height * 0.385;
+    const dx = lastX - centerX;
+    const dy = lastY - centerY;
+    const dist = Math.hypot(dx, dy);
+    const angle = Math.atan2(dy, dx);
+    const strength = Math.min(1, dist / 220);
+    const moveX = Math.cos(angle) * 4.2 * strength;
+    const moveY = Math.sin(angle) * 2.8 * strength;
+
+    avatarStage.style.setProperty('--eye-x', `${moveX.toFixed(2)}px`);
+    avatarStage.style.setProperty('--eye-y', `${moveY.toFixed(2)}px`);
+  }
+
+  window.addEventListener(
+    'pointermove',
+    (event) => {
+      if (event.pointerType === 'touch') return;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      if (!rafId) rafId = window.requestAnimationFrame(updateEyes);
+    },
+    { passive: true }
+  );
+
+  document.addEventListener('mouseleave', () => {
+    avatarStage.style.setProperty('--eye-x', '0px');
+    avatarStage.style.setProperty('--eye-y', '0px');
+  });
+
+  window.setInterval(() => {
+    avatarEyes.forEach((eye) => eye.classList.add('is-blinking'));
+    window.setTimeout(() => {
+      avatarEyes.forEach((eye) => eye.classList.remove('is-blinking'));
+    }, 120);
+  }, 4600);
+}
+
 // Live Chennai IST clock
 const clockEl = document.querySelector('#ist-clock');
 function updateClock() {
