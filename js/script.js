@@ -1,105 +1,164 @@
-const loader = document.querySelector('#loader');
-const header = document.querySelector('.site-header');
+const root = document.documentElement;
+const themeToggle = document.querySelector('#theme-toggle');
+const themeMeta = document.querySelector('meta[name="theme-color"]');
 const menuToggle = document.querySelector('.menu-toggle');
-const navLinks = document.querySelector('.nav-links');
-const backTop = document.querySelector('.back-top');
-const cursorGlow = document.querySelector('.cursor-glow');
+const navMenu = document.querySelector('#nav-menu');
 const toast = document.querySelector('.toast');
-const hotelProjectLink = document.querySelector('.hotel-mock').previousElementSibling.querySelector('.text-link');
 
-hotelProjectLink.href = 'https://hotel-management-system-ryip.onrender.com/';
-hotelProjectLink.target = '_blank';
-hotelProjectLink.rel = 'noopener noreferrer';
-hotelProjectLink.removeAttribute('data-toast');
+let toastTimer;
 
-const tataStriveCertificate = [...document.querySelectorAll('.cert-row article')]
-  .find((certificate) => certificate.firstElementChild.textContent === 'Tata STRIVE');
-tataStriveCertificate?.remove();
+function showToast(message) {
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add('show');
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2600);
+}
 
-document.querySelectorAll('[data-toast^="LinkedIn"]').forEach((link) => {
-  link.href = 'https://www.linkedin.com/in/aakash-a-4545a8301/';
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  link.removeAttribute('data-toast');
+// Theme capsule toggle
+function syncTheme(theme) {
+  const isDark = theme === 'dark';
+  root.setAttribute('data-theme', theme);
+  if (themeToggle) {
+    themeToggle.setAttribute('aria-checked', String(isDark));
+    themeToggle.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+  if (themeMeta) {
+    themeMeta.setAttribute('content', isDark ? '#131311' : '#f4f5ef');
+  }
+}
+
+syncTheme(root.getAttribute('data-theme') || 'dark');
+
+themeToggle?.addEventListener('click', () => {
+  const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  syncTheme(next);
+  try {
+    localStorage.setItem('aakash-theme', next);
+  } catch (e) {
+    // Ignore storage errors.
+  }
 });
 
-document.querySelectorAll('[data-toast^="GitHub"]').forEach((link) => {
-  link.href = 'https://github.com/Aakash200505';
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  link.removeAttribute('data-toast');
-});
+// Mobile menu
+function closeMenu() {
+  navMenu?.classList.remove('open');
+  menuToggle?.setAttribute('aria-expanded', 'false');
+}
 
-window.addEventListener('load', () => {
-  window.setTimeout(() => loader.classList.add('done'), 850);
-});
-
-menuToggle.addEventListener('click', () => {
-  const isOpen = navLinks.classList.toggle('open');
+menuToggle?.addEventListener('click', () => {
+  const isOpen = navMenu.classList.toggle('open');
   menuToggle.setAttribute('aria-expanded', String(isOpen));
 });
 
-document.querySelectorAll('.nav-links a').forEach((link) => {
-  link.addEventListener('click', () => {
-    navLinks.classList.remove('open');
-    menuToggle.setAttribute('aria-expanded', 'false');
-  });
+document.querySelectorAll('#nav-menu a').forEach((link) => {
+  link.addEventListener('click', closeMenu);
 });
 
-const sections = [...document.querySelectorAll('main section[id]')];
-const navigationItems = [...document.querySelectorAll('.nav-links a')];
-const sectionObserver = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (!entry.isIntersecting) return;
-    navigationItems.forEach((item) => item.classList.toggle('active', item.getAttribute('href') === `#${entry.target.id}`));
-  });
-}, { rootMargin: '-40% 0px -52% 0px' });
-sections.forEach((section) => sectionObserver.observe(section));
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closeMenu();
+});
 
-const revealObserver = new IntersectionObserver((entries, observer) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-      observer.unobserve(entry.target);
+// Typing greeting animation (matches reference hero greeting)
+const typingEl = document.querySelector('#typing-greeting');
+const greetings = ['Vanakkam', 'Hello', 'Namaskaram', 'Nín hǎo', 'Ciao'];
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+if (typingEl && !reducedMotion) {
+  let wordIndex = 0;
+  let charIndex = greetings[0].length;
+  let deleting = true;
+
+  function stepTyping() {
+    const word = greetings[wordIndex];
+
+    if (deleting) {
+      charIndex -= 1;
+      typingEl.textContent = word.slice(0, charIndex);
+      if (charIndex === 0) {
+        deleting = false;
+        wordIndex = (wordIndex + 1) % greetings.length;
+        window.setTimeout(stepTyping, 320);
+        return;
+      }
+      window.setTimeout(stepTyping, 48);
+    } else {
+      charIndex += 1;
+      typingEl.textContent = word.slice(0, charIndex);
+      if (charIndex === word.length) {
+        deleting = true;
+        window.setTimeout(stepTyping, 2000);
+        return;
+      }
+      window.setTimeout(stepTyping, 85);
     }
-  });
-}, { threshold: 0.12 });
-document.querySelectorAll('.reveal').forEach((element) => revealObserver.observe(element));
+  }
 
-window.addEventListener('scroll', () => {
-  header.classList.toggle('scrolled', window.scrollY > 30);
-  backTop.classList.toggle('show', window.scrollY > 650);
-}, { passive: true });
-backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-
-if (window.matchMedia('(pointer: fine)').matches) {
-  window.addEventListener('pointermove', (event) => {
-    cursorGlow.style.left = `${event.clientX}px`;
-    cursorGlow.style.top = `${event.clientY}px`;
-  }, { passive: true });
-  document.querySelectorAll('.skill-card, .project-card').forEach((card) => {
-    card.addEventListener('pointermove', (event) => {
-      const rect = card.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width - 0.5;
-      const y = (event.clientY - rect.top) / rect.height - 0.5;
-      card.style.transform = `perspective(900px) rotateX(${y * -2}deg) rotateY(${x * 2}deg) translateY(-5px)`;
-    });
-    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
-  });
+  window.setTimeout(stepTyping, 1800);
 }
 
-document.querySelectorAll('[data-toast]').forEach((element) => {
-  element.addEventListener('click', (event) => {
-    event.preventDefault();
-    toast.textContent = element.dataset.toast;
-    toast.classList.add('show');
-    window.setTimeout(() => toast.classList.remove('show'), 3200);
+// Live Chennai IST clock
+const clockEl = document.querySelector('#ist-clock');
+function updateClock() {
+  if (!clockEl) return;
+  const formatted = new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  }).format(new Date());
+  clockEl.textContent = `CHN, IND · IST ${formatted.toUpperCase()}`;
+}
+updateClock();
+window.setInterval(updateClock, 15000);
+
+// Active section pill highlight
+const sections = [...document.querySelectorAll('main section[id]')];
+const navLinks = [...document.querySelectorAll('#nav-menu a')];
+
+const sectionObserver = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const targetHref = `#${entry.target.id === 'hero' ? 'about' : entry.target.id}`;
+      navLinks.forEach((link) => {
+        link.classList.toggle('active', link.getAttribute('href') === targetHref);
+      });
+    });
+  },
+  { rootMargin: '-30% 0px -60% 0px' }
+);
+sections.forEach((section) => sectionObserver.observe(section));
+
+// Copy email
+document.querySelectorAll('[data-copy-email]').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    const email = btn.dataset.copyEmail;
+    try {
+      await navigator.clipboard.writeText(email);
+      showToast(`Copied ${email}`);
+    } catch (e) {
+      showToast(email);
+    }
   });
 });
 
-document.querySelector('#contact-form').addEventListener('submit', (event) => {
+// Contact form placeholder (EmailJS ready)
+const contactForm = document.querySelector('#contact-form');
+const formNote = document.querySelector('#form-note');
+
+contactForm?.addEventListener('submit', (event) => {
   event.preventDefault();
-  const formNote = document.querySelector('#form-note');
-  formNote.textContent = 'Thanks — your message is ready to connect to an email service.';
-  event.target.reset();
+  if (!formNote) return;
+
+  const name = contactForm.elements.from_name.value.trim();
+  const email = contactForm.elements.reply_to.value.trim();
+  const message = contactForm.elements.message.value.trim();
+
+  if (!name || !email || !message) {
+    formNote.textContent = 'Please complete your name, email, and message.';
+    return;
+  }
+
+  formNote.textContent = `Thanks, ${name}. Ready to wire EmailJS when you share your keys.`;
 });

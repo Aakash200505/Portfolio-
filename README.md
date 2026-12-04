@@ -1,10 +1,10 @@
 # Aakash A Portfolio
 
-A single-page portfolio for Aakash A built with semantic HTML, CSS, and vanilla JavaScript.
+Minimalist, editorial portfolio for Aakash A built with semantic HTML, custom CSS, and vanilla JavaScript.
 
 ## Run locally
 
-Open `index.html` directly in a browser, or serve the folder with any static server:
+Open `index.html` directly in a browser, or serve the folder locally:
 
 ```bash
 python -m http.server 8000
@@ -12,8 +12,8 @@ python -m http.server 8000
 
 Then visit `http://localhost:8000`.
 
-## Notes
+## Assets & Structure
 
-- Content is based only on the supplied resume brief.
-- LinkedIn, GitHub, live project URLs, and a downloadable resume were not supplied, so those actions show an explicit placeholder message.
-- The contact form is frontend-only and can be connected to Formspree, EmailJS, or a backend endpoint in `js/script.js`.
+- `avatar-dark.jpg` / `avatar-light.jpg` — Minimalist flat-vector bust avatars illustrated from `pic.png`.
+- `AakashA-Resume.pdf` — Linked directly for viewing and downloading.
+- `index.html`, `css/style.css`, `js/script.js` — Floating pill navigation, capsule light/dark toggle, typing greeting, Work showcase, Credentials cards, and EmailJS-ready contact form.
