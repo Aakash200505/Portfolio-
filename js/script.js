@@ -193,22 +193,83 @@ document.querySelectorAll('[data-copy-email]').forEach((btn) => {
   });
 });
 
-// Contact form placeholder (EmailJS ready)
+// EmailJS contact form integration
+const EMAILJS_CONFIG = {
+  serviceId: 'service_62utfrq',
+  templateId: 'template_suzg2lu',
+  publicKey: 'rdg-5dUhVfHtAEcNN',
+  recipientEmail: 'aakashajith2020@gmail.com',
+};
+
 const contactForm = document.querySelector('#contact-form');
 const formNote = document.querySelector('#form-note');
+const submitBtn = document.querySelector('#submit-btn');
 
-contactForm?.addEventListener('submit', (event) => {
-  event.preventDefault();
+if (window.emailjs) {
+  window.emailjs.init({ publicKey: EMAILJS_CONFIG.publicKey });
+}
+
+function setFormStatus(message, type = '') {
   if (!formNote) return;
+  formNote.textContent = message;
+  formNote.classList.remove('is-success', 'is-error');
+  if (type) formNote.classList.add(type);
+}
+
+contactForm?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!formNote || !submitBtn) return;
 
   const name = contactForm.elements.from_name.value.trim();
   const email = contactForm.elements.reply_to.value.trim();
   const message = contactForm.elements.message.value.trim();
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
   if (!name || !email || !message) {
-    formNote.textContent = 'Please complete your name, email, and message.';
+    setFormStatus('Please complete your name, email, and message.', 'is-error');
     return;
   }
 
-  formNote.textContent = `Thanks, ${name}. Ready to wire EmailJS when you share your keys.`;
+  if (!emailValid) {
+    setFormStatus('Please enter a valid email address.', 'is-error');
+    return;
+  }
+
+  if (!window.emailjs) {
+    setFormStatus('Email service failed to load. Please email aakashajith2020@gmail.com directly.', 'is-error');
+    return;
+  }
+
+  submitBtn.disabled = true;
+  const originalLabel = submitBtn.textContent;
+  submitBtn.textContent = 'Sending...';
+  setFormStatus('Sending your message...');
+
+  try {
+    await window.emailjs.send(
+      EMAILJS_CONFIG.serviceId,
+      EMAILJS_CONFIG.templateId,
+      {
+        from_name: name,
+        name,
+        reply_to: email,
+        email,
+        to_email: EMAILJS_CONFIG.recipientEmail,
+        to_name: 'Aakash A',
+        title: `Portfolio message from ${name}`,
+        message,
+      }
+    );
+
+    setFormStatus(`Thanks, ${name}! Your message has been sent to Aakash.`, 'is-success');
+    showToast('Message sent successfully');
+    contactForm.reset();
+  } catch (error) {
+    console.error('EmailJS send failed:', error);
+    setFormStatus('Could not send right now. Please try again or email aakashajith2020@gmail.com.', 'is-error');
+    showToast('Failed to send message');
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = originalLabel;
+  }
 });
