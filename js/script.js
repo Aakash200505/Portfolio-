@@ -61,7 +61,7 @@ document.addEventListener('keydown', (event) => {
 
 // Typing greeting animation (matches reference hero greeting)
 const typingEl = document.querySelector('#typing-greeting');
-const greetings = ['Vanakkam', 'Hello', 'Namaskaram', 'Nín hǎo', 'Ciao'];
+const greetings = ['Hello', 'Vanakkam', 'Namaskaram'];
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 if (typingEl && !reducedMotion) {
